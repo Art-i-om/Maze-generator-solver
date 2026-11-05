@@ -15,6 +15,11 @@ class App:
     def __init__(self):
         pygame.init()
 
+        self.generation = None
+        self.generation_timer: float = 0.0
+        self.generation_delay: float = 0.3
+        self.generating: bool = False
+
         self.clock = pygame.time.Clock()
 
         self.screen = pygame.display.set_mode(RES)
@@ -38,15 +43,24 @@ class App:
         self.fire = FireVfx(self)
 
     def generate_maze(self, bound_x: int, bound_y: int):
-        self.maze.generate_maze(bound_x, bound_y)
+        self.generation = self.maze.generate_maze(bound_x, bound_y)
+        self.generation_timer = 0.0
+        self.generating = True
+
         self.show_path = False
+        self.ui.set_generation_active(True)
 
     def toggle_path(self):
+        if self.generating:
+            return
+
         self.show_path = not self.show_path
 
     def save_image(self, draw_maze_func: Callable | None = None,
                    draw_solution_func: Callable | None = None,
                    screen_maze_rect: pygame.Rect | None = None):
+        if self.generating:
+            return
 
         if screen_maze_rect is None:
             screen_maze_rect = self.renderer.maze_rect
@@ -94,10 +108,39 @@ class App:
 
             self.ui.process_events(event)
 
+    def update_generation(self):
+        if not self.generating:
+            return
+
+        self.generation_timer += self.delta_time
+
+        while self.generation_timer >= self.generation_delay:
+            self.generation_timer -= self.generation_delay
+
+            try:
+                next(self.generation)
+            except StopIteration:
+                self.finish_generation()
+                break
+
+            if self.maze.visible_cell_count >= self.maze.bound_x * self.maze.bound_y:
+                self.finish_generation()
+                break
+
+    def finish_generation(self):
+        self.generating = False
+        self.generation = None
+        self.generation_timer = 0.0
+        self.ui.set_generation_active(False)
+
     def update(self):
         # self.fire.update()
         self.delta_time = self.clock.tick(MAX_FPS) / 1000
+
+        self.update_generation()
+
         self.ui.update(self.delta_time)
+
         pygame.display.set_caption(f"{self.clock.get_fps() :.1f}")
 
     def draw(self):

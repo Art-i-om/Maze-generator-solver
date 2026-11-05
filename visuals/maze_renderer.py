@@ -1,4 +1,5 @@
 import pygame
+import time
 
 from maze_utils.maze import Maze
 from maze_utils.cell import Cell
@@ -43,14 +44,20 @@ class MazeRenderer:
         )
 
     def draw(self):
+        visible_cells = self.maze.visible_cell_count
         for row in self.maze.grid:
             for cell in row:
+                if visible_cells == 0:
+                    return
+
                 for direction in Direction:
                     if direction not in cell.connected_directions:
                         if self.is_maze_opening(cell, direction):
                             continue
 
                         self.draw_wall(cell.pos, direction)
+
+                visible_cells -= 1
 
     def is_maze_opening(self, cell: Cell, direction: Direction) -> bool:
         start, end = self.maze.exit_cells
@@ -60,13 +67,42 @@ class MazeRenderer:
              or cell == end[0] and direction == end[1])
         )
 
+    def draw_arrows(self, exit_cells: tuple[Cell, Direction]):
+        cell: Cell = exit_cells[0]
+        direction: Direction = exit_cells[1]
+
+        screen_x, screen_y = self.get_cell_screen_pos(cell.pos)
+
+        end_arrows = {
+            Direction.UP: (screen_x, screen_y - HALF_CELL_SIZE),
+            Direction.DOWN: (screen_x, screen_y + HALF_CELL_SIZE),
+            Direction.RIGHT: (screen_x + HALF_CELL_SIZE, screen_y),
+            Direction.LEFT: (screen_x - HALF_CELL_SIZE, screen_y)
+        }
+
+        if direction not in end_arrows:
+            return
+
+        start = (screen_x, screen_y)
+        end = end_arrows[direction]
+        pygame.draw.line(
+            self.screen, RED, start, end, 2
+        )
+
     def draw_path(self):
+        if self.maze.visible_cell_count < self.maze.bound_x * self.maze.bound_y:
+            return
+
         path: list[tuple[int, int]] = [self.get_cell_screen_pos(pos) for pos in self.maze.path]
 
         if len(path) >= 2:
             pygame.draw.lines(
                 self.screen, RED, False, path, 2
             )
+
+        start_cell, end_cell = self.maze.exit_cells
+        self.draw_arrows(start_cell)
+        self.draw_arrows(end_cell)
 
     def hide_path(self):
         pass

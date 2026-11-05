@@ -1,6 +1,7 @@
 import pygame_gui
 import pygame
-from settings import WIDTH, HEIGHT, RES, SIDEBAR_WIDTH, SIDEBAR_HEIGHT, HALF_SIDEBAR_WIDTH
+from settings import (WIDTH, HEIGHT, RES, SIDEBAR_WIDTH, SIDEBAR_HEIGHT,
+                      HALF_SIDEBAR_WIDTH, MIN_MAZE_BOUND, MAX_MAZE_BOUND)
 from visuals.message_box import MessageBox
 
 
@@ -16,6 +17,7 @@ class UI:
         self.on_generate = on_generate
         self.on_toggle_path = on_toggle_path
         self.on_save_image = on_save_image
+        self.generation_active = False
 
         self.sidebar_panel = pygame_gui.elements.UIPanel(
             relative_rect=pygame.Rect((0, 0), (SIDEBAR_WIDTH, SIDEBAR_HEIGHT)),
@@ -97,7 +99,8 @@ class UI:
 
     def on_generate_wrapper(self):
         if self.answer_input():
-            self.button_commands[self.solution_button]()
+            if not self.generation_active:
+                self.button_commands[self.solution_button]()
             return
 
         if self.is_valid_input():
@@ -105,9 +108,12 @@ class UI:
             bound_x, bound_y = int(self.bound_x_input.get_text()), int(self.bound_y_input.get_text())
             self.on_generate(bound_x, bound_y)
         else:
-            self.spawn_message("size of both bounds should be between 2 and (including) 15")
+            self.spawn_message(f"size of both bounds should be between {MIN_MAZE_BOUND} and (including) {MAX_MAZE_BOUND}")
 
     def on_toggle_path_wrapper(self):
+        if self.generation_active:
+            return
+
         if self.solution_button.text == "Show Solution":
             self.solution_button.set_text("Hide Solution")
         else:
@@ -116,11 +122,24 @@ class UI:
         self.on_toggle_path()
 
     def on_save_image_wrapper(self):
+        if self.generation_active:
+            return
+
         self.on_save_image()
 
+    def set_generation_active(self, active: bool):
+        self.generation_active = active
+
+        if active:
+            self.solution_button.disable()
+            self.save_image_button.disable()
+        else:
+            self.solution_button.enable()
+            self.save_image_button.enable()
+
     def is_valid_input(self) -> bool:
-        return 2 <= int(self.bound_x_input.get_text()) <= 16 and \
-            2 <= int(self.bound_y_input.get_text()) <= 16
+        return MIN_MAZE_BOUND <= int(self.bound_x_input.get_text()) <= MAX_MAZE_BOUND and \
+            MIN_MAZE_BOUND <= int(self.bound_y_input.get_text()) <= MAX_MAZE_BOUND
 
     def answer_input(self) -> bool:
         return int(self.bound_x_input.get_text()) == 42 or \

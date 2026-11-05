@@ -1,4 +1,5 @@
 from collections import deque
+from collections.abc import Iterator
 from maze_utils.cell import Cell
 from maze_utils.direction import Direction
 from random import choice, randint
@@ -11,7 +12,9 @@ class Maze:
         self.bound_y = INIT_MAZE_BOUND_Y
         self.grid: list[list[Cell]] = []
         self.exit_cells: tuple[tuple[Cell, Direction], tuple[Cell, Direction]]
-        self.generate_maze()
+        self.visible_cell_count = 0
+        for _ in self.generate_maze():
+            pass
 
     def init_maze(self, bound_x: int, bound_y: int):
         self.grid.clear()
@@ -34,17 +37,27 @@ class Maze:
             for x in range(self.bound_x):
                 print(self.grid[y][x])
 
-    def generate_maze(self, bound_x: int = INIT_MAZE_BOUND_X, bound_y: int = INIT_MAZE_BOUND_Y):
+    def generate_maze(self, bound_x: int = INIT_MAZE_BOUND_X,
+                      bound_y: int = INIT_MAZE_BOUND_Y) -> Iterator[Cell]:
         self.init_maze(bound_x, bound_y)
+        self.visible_cell_count = 0
         self.generate_exits()
 
         origin: Cell = self.grid[self.bound_y - 1][self.bound_x - 1]
 
-        for i in range(self.steps_to_generate):
+        for _ in range(self.steps_to_generate):
             possible_directions: list[Direction] = origin.possible_directions
             next_direction: Direction = choice(possible_directions)
             origin.change_direction(next_direction)
             origin = origin.next_cell.make_origin()
+
+        return self.reveal_cells()
+
+    def reveal_cells(self) -> Iterator[Cell]:
+        for row in self.grid:
+            for cell in row:
+                self.visible_cell_count += 1
+                yield cell
 
     def generate_exits(self):
         self.exit_cells = self.rand_cell_near_bound
