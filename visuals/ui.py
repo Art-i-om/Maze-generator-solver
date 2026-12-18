@@ -2,11 +2,12 @@ import pygame_gui
 import pygame
 from settings import (WIDTH, HEIGHT, RES, SIDEBAR_WIDTH, SIDEBAR_HEIGHT,
                       HALF_SIDEBAR_WIDTH, MIN_MAZE_BOUND, MAX_MAZE_BOUND)
+from visuals import fire_vfx
 from visuals.message_box import MessageBox
 
 
 class UI:
-    def __init__(self, screen, on_generate, on_toggle_path, on_save_image):
+    def __init__(self, screen, on_generate, on_toggle_path, on_save_image, on_toggle_fire):
         self.button_size_x, self.button_size_y = 200, 50
         self.entry_size_x, self.entry_size_y = 50, 50
 
@@ -17,6 +18,7 @@ class UI:
         self.on_generate = on_generate
         self.on_toggle_path = on_toggle_path
         self.on_save_image = on_save_image
+        self.on_toggle_fire = on_toggle_fire
         self.generation_active = False
 
         self.sidebar_panel = pygame_gui.elements.UIPanel(
@@ -55,7 +57,7 @@ class UI:
             relative_rect=pygame.Rect(
                 (HALF_SIDEBAR_WIDTH - self.button_size_x // 2, HEIGHT - 350),
                 (self.button_size_x, self.button_size_y)),
-            text="Save Image As",
+            text="Save Image As PDF",
             manager=self.manager,
             container=self.sidebar_panel,
             object_id="#save_image_button"
@@ -103,6 +105,10 @@ class UI:
                 self.button_commands[self.solution_button]()
             return
 
+        if self.doom_input():
+            self.on_toggle_fire()
+            return
+
         if self.is_valid_input():
             self.solution_button.set_text("Show Solution")
             bound_x, bound_y = int(self.bound_x_input.get_text()), int(self.bound_y_input.get_text())
@@ -144,6 +150,10 @@ class UI:
     def answer_input(self) -> bool:
         return int(self.bound_x_input.get_text()) == 42 or \
             int(self.bound_y_input.get_text()) == 42
+
+    def doom_input(self) -> bool:
+        return int(self.bound_x_input.get_text()) == 666 or \
+            int(self.bound_y_input.get_text()) == 666
 
     def process_events(self, event):
         self.manager.process_events(event)

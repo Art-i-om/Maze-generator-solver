@@ -17,7 +17,7 @@ class App:
 
         self.generation = None
         self.generation_timer: float = 0.0
-        self.generation_delay: float = 0.3
+        self.generation_delay: float = 0.005
         self.generating: bool = False
 
         self.clock = pygame.time.Clock()
@@ -29,18 +29,20 @@ class App:
         self.renderer: MazeRenderer = MazeRenderer(self.screen, self.maze)
 
         self.show_path: bool = False
+        self.show_fire: bool = False
         self.running: bool = True
 
         self.delta_time = 0
+
+        self.fire = FireVfx(self)
 
         self.ui = UI(
             self.screen,
             self.generate_maze,
             self.toggle_path,
-            self.save_image
+            self.save_image,
+            self.toggle_fire,
         )
-
-        self.fire = FireVfx(self)
 
     def generate_maze(self, bound_x: int, bound_y: int):
         self.generation = self.maze.generate_maze(bound_x, bound_y)
@@ -55,6 +57,12 @@ class App:
             return
 
         self.show_path = not self.show_path
+
+    def toggle_fire(self):
+        if self.generating:
+            return
+
+        self.show_fire = not self.show_fire
 
     def save_image(self, draw_maze_func: Callable | None = None,
                    draw_solution_func: Callable | None = None,
@@ -134,8 +142,9 @@ class App:
         self.ui.set_generation_active(False)
 
     def update(self):
-        # self.fire.update()
         self.delta_time = self.clock.tick(MAX_FPS) / 1000
+
+        if self.show_fire: self.fire.update()
 
         self.update_generation()
 
@@ -146,7 +155,7 @@ class App:
     def draw(self):
         self.screen.fill(BLACK)
 
-        # self.fire.draw()
+        if self.show_fire: self.fire.draw()
 
         self.renderer.draw()
 
@@ -158,6 +167,8 @@ class App:
         pygame.display.flip()
 
     def run(self):
+        self.generate_maze(INIT_MAZE_BOUND_X, INIT_MAZE_BOUND_Y)
+
         while self.running:
             self.process_events()
             self.update()

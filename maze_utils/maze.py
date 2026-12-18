@@ -13,8 +13,6 @@ class Maze:
         self.grid: list[list[Cell]] = []
         self.exit_cells: tuple[tuple[Cell, Direction], tuple[Cell, Direction]]
         self.visible_cell_count = 0
-        for _ in self.generate_maze():
-            pass
 
     def init_maze(self, bound_x: int, bound_y: int):
         self.grid.clear()
