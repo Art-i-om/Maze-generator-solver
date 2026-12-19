@@ -1,4 +1,4 @@
-This README file was generated with help of AI.
+This README file was generated using AI.
 
 # Maze Generator & Solver
 
@@ -121,6 +121,17 @@ for _ in maze.generate_maze(12, 8):   # consume the generator to reveal all cell
 
 print(maze.path)                      # list of (x, y) cells from entrance to exit
 ```
+
+## Easter Eggs
+
+There are two hidden tricks. Type the number into the width or height box and press **Generate Maze**:
+
+| Value | Effect |
+| --- | --- |
+| `42` | Toggles the solution path instead of generating a new maze. |
+| `666` | Toggles a fire effect in the background. |
+
+Both are ignored while a maze is still being generated.
 
 ## Credits
 
