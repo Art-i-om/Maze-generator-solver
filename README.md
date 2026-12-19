@@ -1,3 +1,5 @@
+This README file was generated with help of AI.
+
 # Maze Generator & Solver
 
 An interactive desktop app that generates random mazes, animates their creation, and shows the solution on demand. Mazes can be exported to a two-page PDF (unsolved and solved). Built with Python, [pygame-ce](https://pyga.me/) and [pygame-gui](https://pygame-gui.readthedocs.io/).
